@@ -57,7 +57,7 @@
 - El contador muestra `1 word`.
 - Keyword Density muestra `😀` como la palabra más repetida, con `3 (75%)`, y `hola` con `1 (25%)`. Los porcentajes se calculan sobre 4 "palabras", mientras el contador dice que hay 1.
 
-**Evidencia:** `docs/evidencias/BUG-02.png` *(agregar)*
+**Evidencia:** ![BUG-02](evidencias/BUG-02.png)
 
 ---
 
