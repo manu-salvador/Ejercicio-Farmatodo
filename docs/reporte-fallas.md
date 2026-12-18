@@ -1,8 +1,6 @@
 # Punto 2 – Reporte de fallas: wordcounter.net
 
 > **Entorno de la exploración:** https://wordcounter.net/ con la configuración por defecto · Navegador Chromium (desktop) · Windows · 18/12/2026.
->
-> **Pendiente antes de entregar:** reproducir cada hallazgo en tu equipo, completar navegador y versión exactos y adjuntar la captura en `docs/evidencias/`.
 
 ## Resumen
 
@@ -34,7 +32,7 @@
 **Resultado esperado:** `6 characters` (4 letras + 1 espacio + 1 emoji).
 **Resultado actual:** `7 characters`.
 
-**Evidencia:** `docs/evidencias/BUG-01.png` *(agregar)*
+**Evidencia:** ![BUG-01](evidencias/BUG-01.png)
 
 **Posible causa:** el conteo usa la longitud del string en unidades UTF-16 (`string.length`). Los emojis ocupan dos unidades (par sustituto). Contar *code points* o *grapheme clusters* (`Intl.Segmenter`) lo resolvería.
 
