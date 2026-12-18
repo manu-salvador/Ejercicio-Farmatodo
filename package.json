@@ -1,0 +1,28 @@
+{
+  "name": "farmatodo-qa-challenge",
+  "version": "1.0.0",
+  "description": "Ejercicio técnico QA - Farmatodo (Epidata): suite E2E sobre wordcounter.net y contador de frecuencia de palabras",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:int": "cross-env TEST_ENV=int playwright test",
+    "test:uat": "cross-env TEST_ENV=uat playwright test",
+    "test:e2e:int": "cross-env TEST_ENV=int playwright test --project=e2e",
+    "test:e2e:uat": "cross-env TEST_ENV=uat playwright test --project=e2e",
+    "test:unit": "playwright test --project=unit",
+    "word-frequency": "tsx src/word-frequency/cli.ts data/sample.txt",
+    "word-frequency:bars": "tsx src/word-frequency/cli.ts data/sample.txt --bars",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^20.19.43",
+    "cross-env": "^10.1.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,95 @@
+name: QA Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Ambiente contra el que corre la suite E2E
+        type: choice
+        options: [int, uat]
+        default: int
+
+concurrency:
+  group: qa-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit (punto 4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Chequeo de tipos
+        run: npm run typecheck
+
+      - name: Tests unitarios
+        run: npx playwright test --project=unit
+        env:
+          TEST_ENV: int
+
+      - name: Ejecutar el algoritmo con el ejemplo del enunciado
+        run: npm run word-frequency
+
+  e2e:
+    name: E2E (punto 1) - ${{ inputs.environment || 'int' }}
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ inputs.environment || 'int' }}
+    env:
+      TEST_ENV: ${{ inputs.environment || 'int' }}
+      BASE_URL: ${{ vars.BASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Suite E2E
+        run: npx playwright test --project=e2e
+
+      - name: Subir reporte HTML
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ env.TEST_ENV }}
+          path: playwright-report/${{ env.TEST_ENV }}/
+          retention-days: 14
+
+      - name: Subir reporte resumen
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: summary-${{ env.TEST_ENV }}
+          path: reports/
+          retention-days: 14
+
+      - name: Subir evidencias de fallos
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ env.TEST_ENV }}
+          path: test-results/${{ env.TEST_ENV }}/
+          retention-days: 14
